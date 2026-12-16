@@ -25,8 +25,10 @@ padding:14px 10px;text-align:center;box-shadow:inset 0 1px 0 #ffffff33,inset 0 -
 main{max-width:1100px;margin:0 auto;padding:10px 16px 40px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto;max-width:1100px;padding:0 12px}
 .controls button,.controls select,.controls input{flex:0 0 auto}
-#tierBtns button{min-width:104px}#tierBtns .g{min-width:118px}
-#styleSel{min-width:190px}#search{min-width:210px}
+#tierBtns{display:grid;grid-template-columns:1fr 1fr;max-width:560px}
+#tierBtns .g3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#tierBtns button,#tierBtns select,#tierBtns input{width:100%;height:48px}
+#search{grid-column:1/-1}
 button,select,input{background:#2a1808;color:var(--parch);border:1px solid var(--brass);border-radius:6px;
 padding:8px 12px;font-family:inherit;font-size:15px}
 button.active{background:var(--brass);color:#241407}
@@ -53,9 +55,8 @@ footer{text-align:center;color:var(--parch2);padding:20px;font-style:italic}
 
 <div class="controls" id="tierBtns">
 <button data-tier="National" class="active">National</button><button data-tier="State">State</button>
-<select id="stateSel" style="visibility:hidden;min-width:150px"></select>
-<select id="styleSel"></select>
-<button data-g="combined" class="g active">Combined</button><button data-g="men" class="g">Men</button><button data-g="women" class="g">Women</button>
+<select id="styleSel"></select><select id="stateSel" style="visibility:hidden"></select>
+<div class="g3"><button data-g="combined" class="g active">Combined</button><button data-g="men" class="g">Men</button><button data-g="women" class="g">Women</button></div>
 <input id="search" placeholder="Search archer…">
 </div>
 <div class="wall"><h2>🏆 Leaderboard Wall</h2>
