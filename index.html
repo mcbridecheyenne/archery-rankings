@@ -53,7 +53,7 @@ footer{text-align:center;color:var(--parch2);padding:20px;font-style:italic}
 
 <div class="controls" id="tierBtns">
 <button data-tier="National" class="active">National</button><button data-tier="State">State</button>
-<select id="stateSel" style="display:none"></select>
+<select id="stateSel" style="visibility:hidden;min-width:150px"></select>
 <select id="styleSel"></select>
 <button data-g="combined" class="g active">Combined</button><button data-g="men" class="g">Men</button><button data-g="women" class="g">Women</button>
 <input id="search" placeholder="Search archer…">
@@ -113,23 +113,28 @@ function render(){
    <td class="r">${i+1}</td><td>${a.archer_name}</td><td class="rt">${a.rating}</td><td class="rt">${a.events}</td></tr>`).join('');
 }
 function profile(key){
- const nat=(DATA.lists['National:Overall']||{combined:[]}).combined;
- const a=nat.find(x=>x.name_key===key);
+ const arc=ARCHERS&&ARCHERS[key];
+ let hist=null;
+ for(const pk in DATA.lists){const f=(DATA.lists[pk].combined||[]).find(x=>x.name_key===key);
+  if(f&&f.history&&f.history.length){hist=f.history;break}}
  let html='';
- if(a){const rank=nat.indexOf(a)+1;
-  html+=`<h2 style="color:var(--brass)">${a.archer_name}</h2>
-  <p>National Overall <b>#${rank}</b> · Rating <b>${a.rating}</b> · ${a.events} events</p>`;
-  if(a.history)html+='<table class="hist"><tr><th>Year</th><th>Event</th><th>Place</th><th>Score</th><th>+/−</th></tr>'+
-   a.history.slice().reverse().map(h=>`<tr><td>${h.year}</td><td>${h.event_id}</td><td>${h.place||''}</td><td>${h.score}</td>
+ if(arc){
+  html+=`<h2 style="color:var(--brass)">${arc.name}</h2>`;
+  const pools=Object.entries(arc.pools).sort((x,y)=>
+   (x[0].startsWith('National')?0:1)-(y[0].startsWith('National')?0:1)||y[1].rating-x[1].rating);
+  html+='<table class="hist"><tr><th>Pool</th><th>Rank</th><th>Rating</th><th>Events</th></tr>'+
+   pools.map(([pk,p])=>`<tr><td>${pk.replace(/:/g,' · ')}</td><td>${p.rank?'#'+p.rank:'—'}</td><td>${p.rating}</td><td>${p.events}</td></tr>`).join('')+'</table>';
+  if(hist)html+='<h3 style="color:var(--brass)">Event history</h3><table class="hist"><tr><th>Year</th><th>Event</th><th>Place</th><th>Score</th><th>+/−</th></tr>'+
+   hist.slice().reverse().map(h=>`<tr><td>${h.year}</td><td>${h.event_id}</td><td>${h.place||''}</td><td>${h.score}</td>
    <td class="${h.delta>=0?'pos':'neg'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`).join('')+'</table>';
- }else html='<p>Profile available on the full rankings app.</p>';
+ }else html='<p>Profile not found.</p>';
  html+='<p><button onclick="document.getElementById(\'modal\').style.display=\'none\'">Close</button></p>';
  $('modalbox').innerHTML=html;$('modal').style.display='block';
 }
 $('modal').onclick=e=>{if(e.target.id==='modal')$('modal').style.display='none'};
 document.querySelectorAll('#tierBtns [data-tier]').forEach(b=>b.onclick=()=>{
  tier=b.dataset.tier;document.querySelectorAll('#tierBtns [data-tier]').forEach(x=>x.classList.toggle('active',x===b));
- $('stateSel').style.display=tier==='State'?'':'none';render()});
+ $('stateSel').style.visibility=tier==='State'?'visible':'hidden';render()});
 document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{gender=b.dataset.g;
  document.querySelectorAll('.g').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('stateSel').onchange=e=>{state=e.target.value;render()};
