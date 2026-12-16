@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traditional Archery Rankings</title>
+<style>
+:root{--leather:#3a2415;--leather2:#54331c;--parch:#f3e5c8;--parch2:#e8d5ae;--brass:#c9a227;--ink:#2b1a0e}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--parch);
+background:radial-gradient(ellipse at 50% 0,#6b4423 0,#3a2415 55%,#241407 100%);min-height:100vh}
+header{text-align:center;padding:28px 16px 10px}
+h1{margin:0;font-size:clamp(28px,6vw,52px);letter-spacing:2px;text-transform:uppercase;color:var(--parch);
+text-shadow:0 2px 0 #000,0 0 24px rgba(201,162,39,.35)}
+.sub{color:var(--parch2);font-style:italic;margin-top:6px}
+.wall{max-width:1100px;margin:18px auto;padding:22px 18px;border:6px solid #1d0f05;border-radius:10px;
+background:linear-gradient(160deg,#5a3a20,#41281259),repeating-linear-gradient(90deg,#4a2d16 0 90px,#3c2411 90px 180px);
+box-shadow:inset 0 0 60px rgba(0,0,0,.65),0 10px 30px rgba(0,0,0,.5)}
+.wall h2{text-align:center;margin:0 0 4px;letter-spacing:4px;text-transform:uppercase;color:var(--brass);font-size:clamp(18px,4vw,28px)}
+.wall .cap{text-align:center;color:var(--parch2);font-style:italic;margin-bottom:16px}
+.plaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.plaque{background:linear-gradient(165deg,#6e4a26,#4c2f15);border:2px solid #2a1808;border-radius:8px;
+padding:14px 10px;text-align:center;box-shadow:inset 0 1px 0 #ffffff33,inset 0 -8px 18px rgba(0,0,0,.45);cursor:pointer}
+.plaque .rank{font-size:30px;color:var(--brass);font-weight:bold;text-shadow:0 2px 2px #000}
+.plaque .name{font-size:19px;margin:4px 0;color:#fff3d6}
+.plaque .rating{color:var(--parch2);font-size:15px}
+.plaque.first{outline:2px solid var(--brass)}
+main{max-width:1100px;margin:0 auto;padding:10px 16px 40px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+button,select,input{background:#2a1808;color:var(--parch);border:1px solid var(--brass);border-radius:6px;
+padding:8px 12px;font-family:inherit;font-size:15px}
+button.active{background:var(--brass);color:#241407;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:rgba(20,10,3,.55);border-radius:8px;overflow:hidden}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #00000055}
+th{color:var(--brass);text-transform:uppercase;letter-spacing:1px;font-size:13px}
+tr.archer{cursor:pointer}tr.archer:hover{background:#ffffff14}
+td.r,td.rt{text-align:right}th.r,th.rt{text-align:right}
+section.card{max-width:1100px;margin:22px auto;padding:20px 18px;border:3px solid #1d0f05;border-radius:10px;
+background:linear-gradient(170deg,rgba(84,51,28,.85),rgba(48,28,13,.92));box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+section.card h2{margin-top:0;color:var(--brass);letter-spacing:2px;text-transform:uppercase}
+details{max-width:1100px;margin:10px auto;color:var(--parch2)}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9}
+#modal .box{max-width:640px;margin:6vh auto;max-height:86vh;overflow:auto;background:linear-gradient(170deg,#54331c,#33200f);
+border:3px solid var(--brass);border-radius:10px;padding:20px}
+.hist td{font-size:14px}.pos{color:#9fe08a}.neg{color:#f0a08a}
+footer{text-align:center;color:var(--parch2);padding:20px;font-style:italic}
+</style></head><body>
+<header><h1>Traditional Archery Rankings</h1>
+<div class="sub">Strength-of-field ratings across NFAA, USA Archery, Lancaster, IBO Traditional, Tennessee Classic, US Traditional Target Archery &amp; state championships</div></header>
+
+<div class="wall"><h2>🏆 Leaderboard Wall</h2>
+<div class="cap" id="wallcap">National Overall — Top 10</div>
+<div class="plaques" id="plaques"></div></div>
+
+<main>
+<div class="controls" id="tierBtns">
+<button data-tier="National" class="active">National</button><button data-tier="State">State</button>
+<select id="stateSel" style="display:none"></select>
+<select id="styleSel"></select>
+<button data-g="combined" class="g active">Combined</button><button data-g="men" class="g">Men</button><button data-g="women" class="g">Women</button>
+<input id="search" placeholder="Search archer…">
+</div>
+<details><summary>Strength-of-field ratings · How ratings work</summary>
+<p>Every archer starts at 1500. At each event you gain or lose points against everyone in your division based on who you beat and who beat you — beating strong fields pays more than beating weak ones. Age and gender don't split the field; youth classes are left out. Ratings use the last 3 seasons, weighted 100/98/96, max 8 counted events per season. National archers rank from their first event; state lists need 2 events. State scores are benchmarked against national top scores.</p></details>
+<table><thead><tr><th class="r">#</th><th>Archer</th><th class="rt">Rating</th><th class="rt">Events</th></tr></thead>
+<tbody id="rows"></tbody></table>
+</main>
+
+<section class="card"><h2>🎯 Upcoming Shoots</h2>
+<p>From the <a href="https://mcbridecheyenne.github.io/texas-archery-calendar/" style="color:var(--brass)">Archery In USA calendar</a> — TFAA, Texas ASA, TSAA, NFAA, USA Archery &amp; World Archery.</p>
+<div class="controls"><select id="shootState"><option value="">All states</option></select>
+<input id="shootQ" placeholder="Search shoots…"></div>
+<table><thead><tr><th>Date</th><th>Shoot</th><th>Where</th><th>Org</th></tr></thead>
+<tbody id="shoots"><tr><td colspan="4">Loading…</td></tr></tbody></table></section>
+
+<section class="card"><h2>💬 Discussion Thread</h2>
+<p>Talk rankings, dispute a result, or suggest an organization to add. Sign in with GitHub to post.</p>
+<div id="thread"></div></section>
+
+<section class="card"><h2>🗨️ Chat</h2>
+<p>Quick chat with other traditional archers. Sign in with GitHub to join in.</p>
+<div id="chat"></div></section>
+
+<footer>Built from 16,208 results across 341 events · Updated December 2026</footer>
+<div id="modal"><div class="box" id="modalbox"></div></div>
+<script>
+let DATA=null,tier='National',state='Texas',style='Overall',gender='combined',q='';
+const $=id=>document.getElementById(id);
+function poolKey(){return (tier==='National'?'National':'State:'+state)+':'+style}
+function currentList(){const p=DATA.lists[poolKey()];return p?p[gender]:[]}
+function render(){
+ const list=currentList();
+ $('wallcap').textContent=(tier==='National'?'National':state)+' '+style+' — Top 10';
+ $('plaques').innerHTML=list.slice(0,10).map((a,i)=>
+  `<div class="plaque${i===0?' first':''}" onclick="profile('${a.name_key.replace(/'/g,"\\'")}')">
+   <div class="rank">${i+1}</div><div class="name">${a.archer_name}</div>
+   <div class="rating">${a.rating} · ${a.events} events</div></div>`).join('');
+ const rows=list.map((a,i)=>({a,i})).filter(({a})=>!q||a.archer_name.toLowerCase().includes(q));
+ $('rows').innerHTML=rows.map(({a,i})=>
+  `<tr class="archer" onclick="profile('${a.name_key.replace(/'/g,"\\'")}')">
+   <td class="r">${i+1}</td><td>${a.archer_name}</td><td class="rt">${a.rating}</td><td class="rt">${a.events}</td></tr>`).join('')
+  ||'<tr><td colspan="4">No archers found.</td></tr>';
+}
+function profile(key){
+ const nat=(DATA.lists['National:Overall']||{combined:[]}).combined;
+ const a=nat.find(x=>x.name_key===key);
+ let html='';
+ if(a){const rank=nat.indexOf(a)+1;
+  html+=`<h2 style="color:var(--brass)">${a.archer_name}</h2>
+  <p>National Overall <b>#${rank}</b> · Rating <b>${a.rating}</b> · ${a.events} events</p>`;
+  if(a.history)html+='<table class="hist"><tr><th>Year</th><th>Event</th><th>Place</th><th>Score</th><th>+/−</th></tr>'+
+   a.history.slice().reverse().map(h=>`<tr><td>${h.year}</td><td>${h.event_id}</td><td>${h.place||''}</td><td>${h.score}</td>
+   <td class="${h.delta>=0?'pos':'neg'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`).join('')+'</table>';
+ }else html='<p>Profile available on the full rankings app.</p>';
+ html+='<p><button onclick="document.getElementById(\'modal\').style.display=\'none\'">Close</button></p>';
+ $('modalbox').innerHTML=html;$('modal').style.display='block';
+}
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').style.display='none'};
+document.querySelectorAll('#tierBtns [data-tier]').forEach(b=>b.onclick=()=>{
+ tier=b.dataset.tier;document.querySelectorAll('#tierBtns [data-tier]').forEach(x=>x.classList.toggle('active',x===b));
+ $('stateSel').style.display=tier==='State'?'':'none';render()});
+document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{gender=b.dataset.g;
+ document.querySelectorAll('.g').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('stateSel').onchange=e=>{state=e.target.value;render()};
+$('styleSel').onchange=e=>{style=e.target.value;render()};
+$('search').oninput=e=>{q=e.target.value.toLowerCase();render()};
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
+ const states=[...new Set(Object.keys(d.lists).filter(k=>k.startsWith('State:')).map(k=>k.split(':')[1]))].sort();
+ $('stateSel').innerHTML=states.map(s=>`<option${s==='Texas'?' selected':''}>${s}</option>`).join('');
+ const styles=[...new Set(Object.keys(d.lists).filter(k=>k.startsWith('National:')).map(k=>k.split(':')[1]))];
+ $('styleSel').innerHTML=styles.map(s=>`<option>${s}</option>`).join('');
+ render()});
+/* Discussion thread + chat via giscus (GitHub Discussions).
+   Fill in repo id / category ids from giscus.app after enabling Discussions. */
+const GISCUS={repo:'mcbridecheyenne/archery-rankings',repoId:'',threadCat:'Announcements',threadCatId:'',chatCat:'General',chatCatId:''};
+function giscus(el,cat,catId){
+ if(!GISCUS.repoId||!catId){el.innerHTML='<p><i>Thread opens once GitHub Discussions is enabled on the repository.</i></p>';return}
+ const s=document.createElement('script');s.src='https://giscus.app/client.js';
+ Object.assign(s.dataset,{repo:GISCUS.repo,repoId:GISCUS.repoId,category:cat,categoryId:catId,
+  mapping:'specific',term:cat,strict:'1',reactionsEnabled:'1',emitMetadata:'0',
+  inputPosition:'top',theme:'dark_dimmed',lang:'en',loading:'lazy'});
+ s.crossOrigin='anonymous';s.async=true;el.appendChild(s)}
+
+let SHOOTS=[];
+function renderShoots(){
+ const st=$('shootState').value,q=$('shootQ').value.toLowerCase();
+ const rows=SHOOTS.filter(e=>(!st||e.state===st)&&(!q||e.name.toLowerCase().includes(q))).slice(0,40);
+ $('shoots').innerHTML=rows.map(e=>`<tr><td>${e.startDate}${e.endDate&&e.endDate!==e.startDate?' – '+e.endDate.slice(5):''}</td>
+ <td>${e.sourceUrl?`<a href="${e.sourceUrl}" style="color:var(--parch)">${e.name}</a>`:e.name}</td>
+ <td>${[e.city,e.state].filter(Boolean).join(', ')}</td><td>${e.organization||e.source||''}</td></tr>`).join('')
+ ||'<tr><td colspan="4">No upcoming shoots match.</td></tr>'}
+fetch('https://mcbridecheyenne.github.io/texas-archery-calendar/events-usa.json')
+ .then(r=>r.json()).then(d=>{
+  const today=new Date().toISOString().slice(0,10);
+  SHOOTS=(d.events||[]).filter(e=>e.endDate>=today).sort((a,b)=>a.startDate<b.startDate?-1:1);
+  const states=[...new Set(SHOOTS.map(e=>e.state).filter(Boolean))].sort();
+  $('shootState').innerHTML='<option value="">All states</option>'+states.map(s=>`<option${s==='TX'?' selected':''}>${s}</option>`).join('');
+  renderShoots()})
+ .catch(()=>{$('shoots').innerHTML='<tr><td colspan="4">Calendar feed unavailable right now.</td></tr>'});
+$('shootState').onchange=renderShoots;$('shootQ').oninput=renderShoots;
+giscus($('thread'),GISCUS.threadCat,GISCUS.threadCatId);
+giscus($('chat'),GISCUS.chatCat,GISCUS.chatCatId);
+</script></body></html>
