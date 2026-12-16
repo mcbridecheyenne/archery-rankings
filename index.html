@@ -129,12 +129,12 @@ fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
  render()});
 /* Discussion thread + chat via giscus (GitHub Discussions).
    Fill in repo id / category ids from giscus.app after enabling Discussions. */
-const GISCUS={repo:'mcbridecheyenne/archery-rankings',repoId:'R_kgDOWVtC0w',threadCat:'Announcements',threadCatId:'DIC_kwDOWVtC084DNnta',chatCat:'General',chatCatId:'DIC_kwDOWVtC084DNntb'};
-function giscus(el,cat,catId){
+const GISCUS={repo:'mcbridecheyenne/archery-rankings',repoId:'R_kgDOWVtC0w',threadCat:'General',threadCatId:'DIC_kwDOWVtC084DNntb',chatCat:'General',chatCatId:'DIC_kwDOWVtC084DNntb'};
+function giscus(el,cat,catId,term){
  if(!GISCUS.repoId||!catId){el.innerHTML='<p><i>Thread opens once GitHub Discussions is enabled on the repository.</i></p>';return}
  const s=document.createElement('script');s.src='https://giscus.app/client.js';
  Object.assign(s.dataset,{repo:GISCUS.repo,repoId:GISCUS.repoId,category:cat,categoryId:catId,
-  mapping:'specific',term:cat,strict:'1',reactionsEnabled:'1',emitMetadata:'0',
+  mapping:'specific',term:term,strict:'1',reactionsEnabled:'1',emitMetadata:'0',
   inputPosition:'top',theme:'dark_dimmed',lang:'en',loading:'lazy'});
  s.crossOrigin='anonymous';s.async=true;el.appendChild(s)}
 
@@ -155,6 +155,6 @@ fetch('https://mcbridecheyenne.github.io/texas-archery-calendar/events-usa.json'
   renderShoots()})
  .catch(()=>{$('shoots').innerHTML='<tr><td colspan="4">Calendar feed unavailable right now.</td></tr>'});
 $('shootState').onchange=renderShoots;$('shootQ').oninput=renderShoots;
-giscus($('thread'),GISCUS.threadCat,GISCUS.threadCatId);
-giscus($('chat'),GISCUS.chatCat,GISCUS.chatCatId);
+giscus($('thread'),GISCUS.threadCat,GISCUS.threadCatId,'Discussion Thread');
+giscus($('chat'),GISCUS.chatCat,GISCUS.chatCatId,'Chat');
 </script></body></html>
