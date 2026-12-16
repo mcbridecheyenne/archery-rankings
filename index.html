@@ -65,7 +65,7 @@ footer{text-align:center;color:var(--parch2);padding:20px;font-style:italic}
 
 <section class="card"><h2>🎯 Upcoming Shoots</h2>
 <p>From the <a href="https://mcbridecheyenne.github.io/texas-archery-calendar/" style="color:var(--brass)">Archery In USA calendar</a> — TFAA, Texas ASA, TSAA, NFAA, USA Archery &amp; World Archery.</p>
-<div class="controls"><select id="shootState"><option value="">All states</option></select>
+<div class="controls"><select id="shootState"><option value="">All states</option></select><select id="shootOrg"><option value="">All organizations</option></select>
 <input id="shootQ" placeholder="Search shoots…"></div>
 <table><thead><tr><th>Date</th><th>Shoot</th><th>Where</th><th>Org</th></tr></thead>
 <tbody id="shoots"><tr><td colspan="4">Loading…</td></tr></tbody></table></section>
@@ -140,8 +140,8 @@ function giscus(el,cat,catId,term){
 
 let SHOOTS=[];
 function renderShoots(){
- const st=$('shootState').value,q=$('shootQ').value.toLowerCase();
- const rows=SHOOTS.filter(e=>(!st||e.state===st)&&(!q||e.name.toLowerCase().includes(q))).slice(0,40);
+ const st=$('shootState').value,org=$('shootOrg').value,q=$('shootQ').value.toLowerCase();
+ const rows=SHOOTS.filter(e=>(!st||e.state===st)&&(!org||(e.organization||e.source)===org)&&(!q||e.name.toLowerCase().includes(q))).slice(0,40);
  $('shoots').innerHTML=rows.map(e=>`<tr><td>${e.startDate}${e.endDate&&e.endDate!==e.startDate?' – '+e.endDate.slice(5):''}</td>
  <td>${e.sourceUrl?`<a href="${e.sourceUrl}" style="color:var(--parch)">${e.name}</a>`:e.name}</td>
  <td>${[e.city,e.state].filter(Boolean).join(', ')}</td><td>${e.organization||e.source||''}</td></tr>`).join('')
@@ -152,9 +152,11 @@ fetch('https://mcbridecheyenne.github.io/texas-archery-calendar/events-usa.json'
   SHOOTS=(d.events||[]).filter(e=>e.endDate>=today).sort((a,b)=>a.startDate<b.startDate?-1:1);
   const states=[...new Set(SHOOTS.map(e=>e.state).filter(Boolean))].sort();
   $('shootState').innerHTML='<option value="">All states</option>'+states.map(s=>`<option${s==='TX'?' selected':''}>${s}</option>`).join('');
+  const orgs=[...new Set(SHOOTS.map(e=>e.organization||e.source).filter(Boolean))].sort();
+  $('shootOrg').innerHTML='<option value="">All organizations</option>'+orgs.map(o=>`<option>${o}</option>`).join('');
   renderShoots()})
  .catch(()=>{$('shoots').innerHTML='<tr><td colspan="4">Calendar feed unavailable right now.</td></tr>'});
-$('shootState').onchange=renderShoots;$('shootQ').oninput=renderShoots;
+$('shootState').onchange=renderShoots;$('shootOrg').onchange=renderShoots;$('shootQ').oninput=renderShoots;
 giscus($('thread'),GISCUS.threadCat,GISCUS.threadCatId,'Discussion Thread');
 giscus($('chat'),GISCUS.chatCat,GISCUS.chatCatId,'Chat');
 </script></body></html>
