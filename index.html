@@ -128,9 +128,35 @@ function profile(key){
    hist.slice().reverse().map(h=>`<tr><td>${h.year}</td><td>${h.event_id}</td><td>${h.place||''}</td><td>${h.score}</td>
    <td class="${h.delta>=0?'pos':'neg'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`).join('')+'</table>';
  }else html='<p>Profile not found.</p>';
- html+='<p><button onclick="document.getElementById(\'modal\').style.display=\'none\'">Close</button></p>';
+ html+=`<p><button onclick="shareCard('${key.replace(/'/g,"\\'")}')">📷 Download JPG card</button>
+ <button onclick="copyLink('${key.replace(/'/g,"\\'")}')">🔗 Copy profile link</button>
+ <button onclick="document.getElementById('modal').style.display='none'">Close</button></p>`;
  $('modalbox').innerHTML=html;$('modal').style.display='block';
 }
+
+function copyLink(key){
+ const url=location.origin+location.pathname+'?archer='+encodeURIComponent(key);
+ if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert('Profile link copied:\n'+url));
+ else prompt('Copy profile link:',url)}
+function shareCard(key){
+ const arc=ARCHERS[key];if(!arc)return;
+ const pools=Object.entries(arc.pools).sort((x,y)=>(x[0].startsWith('National')?0:1)-(y[0].startsWith('National')?0:1)||y[1].rating-x[1].rating);
+ const W=1200,lineH=52,H=300+pools.length*lineH+120;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const d=c.getContext('2d');
+ for(let x=0;x<W;x+=200){d.fillStyle=(x/200)%2?'#4a2d16':'#422a18';d.fillRect(x,0,198,H);
+  d.fillStyle='#1e1107';d.fillRect(x,0,4,H)}
+ d.strokeStyle='#c9a227';d.lineWidth=5;d.strokeRect(30,30,W-60,H-60);
+ d.textAlign='center';d.fillStyle='#f3e5c8';
+ d.font='bold 72px Georgia,serif';d.fillText(arc.name.toUpperCase(),W/2,130);
+ d.font='italic 34px Georgia,serif';d.fillStyle='#c9a227';
+ d.fillText('Traditional Archery Rankings',W/2,190);
+ let y=280;d.font='36px Georgia,serif';
+ for(const [pk,p] of pools){d.fillStyle='#f3e5c8';
+  d.fillText(pk.replace(/:/g,' · ')+' — '+(p.rank?'#'+p.rank+' · ':'')+p.rating+' ('+p.events+' events)',W/2,y);y+=lineH}
+ d.font='30px Georgia,serif';d.fillStyle='#e8d5ae';
+ d.fillText('mcbridecheyenne.github.io/archery-rankings',W/2,y+40);
+ c.toBlob(b=>{const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=key.replace(/ /g,'-')+'-rankings.jpg';a.click()},'image/jpeg',0.92)}
 $('modal').onclick=e=>{if(e.target.id==='modal')$('modal').style.display='none'};
 document.querySelectorAll('#tierBtns [data-tier]').forEach(b=>b.onclick=()=>{
  tier=b.dataset.tier;document.querySelectorAll('#tierBtns [data-tier]').forEach(x=>x.classList.toggle('active',x===b));
@@ -140,7 +166,7 @@ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{gender=b.dataset.g;
 $('stateSel').onchange=e=>{state=e.target.value;render()};
 $('styleSel').onchange=e=>{style=e.target.value;render()};
 $('search').oninput=e=>{q=e.target.value.toLowerCase();render()};
-fetch('archers.json').then(r=>r.json()).then(a=>{ARCHERS=a;if(q)render()});
+fetch('archers.json').then(r=>r.json()).then(a=>{ARCHERS=a;if(q)render();const k=new URLSearchParams(location.search).get('archer');if(k&&ARCHERS[k])profile(k)});
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
  const states=[...new Set(Object.keys(d.lists).filter(k=>k.startsWith('State:')).map(k=>k.split(':')[1]))].sort();
  $('stateSel').innerHTML=states.map(s=>`<option${s==='Texas'?' selected':''}>${s}</option>`).join('');
