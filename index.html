@@ -129,7 +129,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
  render()});
 /* Discussion thread + chat via giscus (GitHub Discussions).
    Fill in repo id / category ids from giscus.app after enabling Discussions. */
-const GISCUS={repo:'mcbridecheyenne/archery-rankings',repoId:'',threadCat:'Announcements',threadCatId:'',chatCat:'General',chatCatId:''};
+const GISCUS={repo:'mcbridecheyenne/archery-rankings',repoId:'R_kgDOWVtC0w',threadCat:'Announcements',threadCatId:'DIC_kwDOWVtC084DNnta',chatCat:'General',chatCatId:'DIC_kwDOWVtC084DNntb'};
 function giscus(el,cat,catId){
  if(!GISCUS.repoId||!catId){el.innerHTML='<p><i>Thread opens once GitHub Discussions is enabled on the repository.</i></p>';return}
  const s=document.createElement('script');s.src='https://giscus.app/client.js';
