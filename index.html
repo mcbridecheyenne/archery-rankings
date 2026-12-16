@@ -84,7 +84,7 @@ footer{text-align:center;color:var(--parch2);padding:20px;font-style:italic}
 <footer>Built from 16,208 results across 341 events · Updated December 2026</footer>
 <div id="modal"><div class="box" id="modalbox"></div></div>
 <script>
-let DATA=null,tier='National',state='Texas',style='Overall',gender='combined',q='';
+let DATA=null,ARCHERS=null,tier='National',state='Texas',style='Overall',gender='combined',q='';
 const $=id=>document.getElementById(id);
 function poolKey(){return (tier==='National'?'National':'State:'+state)+':'+style}
 function currentList(){const p=DATA.lists[poolKey()];return p?p[gender]:[]}
@@ -95,11 +95,19 @@ function render(){
   `<div class="plaque${i===0?' first':''}" onclick="profile('${a.name_key.replace(/'/g,"\\'")}')">
    <div class="rank">${i+1}</div><div class="name">${a.archer_name}</div>
    <div class="rating">${a.rating} · ${a.events} events</div></div>`).join('');
- const rows=list.map((a,i)=>({a,i})).filter(({a})=>!q||a.archer_name.toLowerCase().includes(q));
- $('rows').innerHTML=rows.map(({a,i})=>
+ if(q&&ARCHERS){
+  const pk=poolKey();
+  const hits=Object.entries(ARCHERS).filter(([k,a])=>a.name.toLowerCase().includes(q)).slice(0,50);
+  $('rows').innerHTML=hits.map(([k,a])=>{const p=a.pools[pk];
+   const best=p||Object.entries(a.pools).sort((x,y)=>y[1].rating-x[1].rating)[0][1];
+   const label=p?(best.rank?'#'+best.rank:'provisional'):'best: '+Object.entries(a.pools).sort((x,y)=>y[1].rating-x[1].rating)[0][0];
+   return `<tr class="archer" onclick="profile('${k.replace(/'/g,"\\'")}')">
+   <td class="r">${label}</td><td>${a.name}</td><td class="rt">${best.rating}</td><td class="rt">${best.events}</td></tr>`}).join('')
+   ||'<tr><td colspan="4">No archers found.</td></tr>';
+  return}
+ $('rows').innerHTML=list.map((a,i)=>
   `<tr class="archer" onclick="profile('${a.name_key.replace(/'/g,"\\'")}')">
-   <td class="r">${i+1}</td><td>${a.archer_name}</td><td class="rt">${a.rating}</td><td class="rt">${a.events}</td></tr>`).join('')
-  ||'<tr><td colspan="4">No archers found.</td></tr>';
+   <td class="r">${i+1}</td><td>${a.archer_name}</td><td class="rt">${a.rating}</td><td class="rt">${a.events}</td></tr>`).join('');
 }
 function profile(key){
  const nat=(DATA.lists['National:Overall']||{combined:[]}).combined;
@@ -124,6 +132,7 @@ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{gender=b.dataset.g;
 $('stateSel').onchange=e=>{state=e.target.value;render()};
 $('styleSel').onchange=e=>{style=e.target.value;render()};
 $('search').oninput=e=>{q=e.target.value.toLowerCase();render()};
+fetch('archers.json').then(r=>r.json()).then(a=>{ARCHERS=a;if(q)render()});
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
  const states=[...new Set(Object.keys(d.lists).filter(k=>k.startsWith('State:')).map(k=>k.split(':')[1]))].sort();
  $('stateSel').innerHTML=states.map(s=>`<option${s==='Texas'?' selected':''}>${s}</option>`).join('');
