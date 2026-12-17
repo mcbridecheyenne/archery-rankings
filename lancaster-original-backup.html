@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lancaster Archery Classic — History & 2027 Win Probabilities</title>
+<meta name="description" content="Every Lancaster Archery Classic result since 2016, every division, with win-probability predictions for every archer.">
+<style>
+body{font-family:Georgia,serif;background:#3a2415;color:#f3e5c8;margin:0;padding:16px}
+h1{color:#c9a227;text-align:center;letter-spacing:2px;font-size:26px}
+.sub{text-align:center;font-style:italic;color:#e8d5ae}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:640px;margin:16px auto}
+select,input{height:48px;font-size:17px;background:#4a2d16;color:#f3e5c8;border:1px solid #c9a227;border-radius:8px;padding:0 10px;width:100%;box-sizing:border-box}
+.card{max-width:640px;margin:8px auto;background:rgba(0,0,0,.3);border:1px solid #6b4a26;border-radius:12px;padding:12px 16px;cursor:pointer}
+.row{display:flex;align-items:center;gap:12px}
+.rank{color:#c9a227;font-size:22px;font-weight:bold;min-width:36px}
+.name{flex:1;font-size:19px}
+.win{color:#c9a227;font-size:24px;font-weight:bold;text-align:right}
+.win small{display:block;font-size:12px;color:#e8d5ae;font-weight:normal}
+.bar{background:#c9a227;height:6px;border-radius:3px;margin-top:8px}
+.detail{display:none;margin-top:10px;font-size:15px;color:#e8d5ae;line-height:1.6}
+.card.open .detail{display:block}
+h2{color:#c9a227;max-width:640px;margin:24px auto 8px}
+a{color:#c9a227}
+</style></head><body>
+<h1>🏆 LANCASTER CLASSIC</h1>
+<p class="sub">Every result since 2016 · 2027 win probabilities</p>
+<p class="sub"><a href="./">← Traditional Archery Rankings</a></p>
+<div class="card" id="fact" style="text-align:center;border-color:#c9a227"></div>
+<script>
+const FACTS=[
+"🎯 Brady Ellison has won Olympic Recurve 8 times — nobody else has more than 4 titles in any division.",
+"🔥 A perfect 660 has been shot three times: Braden Gellenthien (2019), Joel Turner (2022), Zach Plonsky (2023).",
+"🏹 Barebow exploded from 122 archers in 2018 to 267 in 2024 — the fastest-growing division at Lancaster.",
+"😱 In 2016, Reo Wilde and Alex Wifler tied at 658 in Open Pro qualification. Toja Ellison and Sarah Lance tied at 645 the same year.",
+"👑 Lina Björklund and Fawn Girard have traded the Women's Barebow crown since 2020 — nobody else has won it.",
+"📈 The biggest field ever: 383 archers in Men's Open in 2023.",
+"🎯 Robby Weissinger is the only two-time Barebow champion (2023, 2026).",
+"🏆 Glen Thomas has shot Lancaster 17 times across divisions since 2016 — the most appearances on record.",
+"⚔️ John Demmer III won Barebow in 2018 and is still the 2027 favorite at 4.7%.",
+"🚫 There was no Lancaster Classic in 2021 — the only missing year since 2016."
+];
+let fi=Math.floor(Math.random()*FACTS.length);
+function showFact(){document.getElementById('fact').innerHTML='<b style="color:#c9a227">FUN FACT</b><br>'+FACTS[fi%FACTS.length]+'<br><small>tap for another</small>';fi++}
+document.addEventListener('DOMContentLoaded',()=>{showFact();document.getElementById('fact').onclick=showFact;setInterval(showFact,8000)});
+</script>
+<div class="controls"><select id="div"></select><input id="q" placeholder="Search archer…"></div>
+<div id="app">Loading…</div>
+<script>
+let D,cur='Barebow',q='';
+const $=id=>document.getElementById(id);
+fetch('lancaster.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;
+ $('div').innerHTML=Object.keys(D.divisions).sort().map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('');
+ render()});
+$('div').onchange=e=>{cur=e.target.value;render()};
+$('q').oninput=e=>{q=e.target.value.toLowerCase();render()};
+function render(){
+ const v=D.divisions[cur];if(!v)return;
+ let rows=v.archers.map((a,i)=>({...a,rank:i+1})).filter(a=>!q||a.name.toLowerCase().includes(q));
+ let h=`<h2>${cur} — favorites</h2><p class="sub">Tap an archer for history</p>`;
+ h+=rows.slice(0,50).map(a=>`<div class="card" onclick="this.classList.toggle('open')">
+  <div class="row"><div class="rank">${a.rank}</div><div class="name">${a.name}</div>
+  <div class="win">${a.p_win}%<small>to win</small></div></div>
+  <div class="bar" style="width:${Math.min(100,a.p_win*6)}%"></div>
+  <div class="detail">Podium ${a.p_podium}% · Top 10 ${a.p_top10}% · Best finish ${a.best_place}<br>
+  ${a.history.map(x=>x.year+': '+x.score+' ('+x.place+' of '+x.field+')').join('<br>')}</div></div>`).join('');
+ h+='<h2>Past champions</h2>'+v.champions.slice().reverse().map(c=>
+  `<div class="card"><div class="row"><div class="rank">${c.year}</div><div class="name">${c.winner}</div>
+   <div class="win">${c.score}<small>${c.field} archers</small></div></div></div>`).join('');
+ h+='<p class="sub">Built from '+D.total.toLocaleString()+' results, 2016–2026. 4,000 simulated Classics.</p>';
+ $('app').innerHTML=h;
+}
+</script></body></html>
