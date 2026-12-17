@@ -4,18 +4,24 @@
 <meta name="description" content="Every Lancaster Archery Classic result since 2016, every division, with win-probability predictions for every archer.">
 <style>
 body{font-family:Georgia,serif;background:#3a2415;color:#f3e5c8;margin:0;padding:16px}
-h1{color:#c9a227;text-align:center;letter-spacing:2px}
+h1{color:#c9a227;text-align:center;letter-spacing:2px;font-size:26px}
 .sub{text-align:center;font-style:italic;color:#e8d5ae}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:640px;margin:16px auto}
 select,input{height:48px;font-size:17px;background:#4a2d16;color:#f3e5c8;border:1px solid #c9a227;border-radius:8px;padding:0 10px;width:100%;box-sizing:border-box}
-table{width:100%;max-width:900px;margin:12px auto;border-collapse:collapse;background:rgba(0,0,0,.25)}
-th,td{padding:8px;border-bottom:1px solid #6b4a26;text-align:left}
-th{color:#c9a227}.bar{background:#c9a227;height:10px;border-radius:5px}
-h2{color:#c9a227;max-width:900px;margin:24px auto 4px}
-a{color:#c9a227}.hist{font-size:14px;color:#e8d5ae}
+.card{max-width:640px;margin:8px auto;background:rgba(0,0,0,.3);border:1px solid #6b4a26;border-radius:12px;padding:12px 16px;cursor:pointer}
+.row{display:flex;align-items:center;gap:12px}
+.rank{color:#c9a227;font-size:22px;font-weight:bold;min-width:36px}
+.name{flex:1;font-size:19px}
+.win{color:#c9a227;font-size:24px;font-weight:bold;text-align:right}
+.win small{display:block;font-size:12px;color:#e8d5ae;font-weight:normal}
+.bar{background:#c9a227;height:6px;border-radius:3px;margin-top:8px}
+.detail{display:none;margin-top:10px;font-size:15px;color:#e8d5ae;line-height:1.6}
+.card.open .detail{display:block}
+h2{color:#c9a227;max-width:640px;margin:24px auto 8px}
+a{color:#c9a227}
 </style></head><body>
-<h1>🏆 LANCASTER ARCHERY CLASSIC</h1>
-<p class="sub">Every result since 2016 · every division · 2027 win probabilities</p>
+<h1>🏆 LANCASTER CLASSIC</h1>
+<p class="sub">Every result since 2016 · 2027 win probabilities</p>
 <p class="sub"><a href="./">← Traditional Archery Rankings</a></p>
 <div class="controls"><select id="div"></select><input id="q" placeholder="Search archer…"></div>
 <div id="app">Loading…</div>
@@ -30,15 +36,17 @@ $('q').oninput=e=>{q=e.target.value.toLowerCase();render()};
 function render(){
  const v=D.divisions[cur];if(!v)return;
  let rows=v.archers.map((a,i)=>({...a,rank:i+1})).filter(a=>!q||a.name.toLowerCase().includes(q));
- let h=`<h2>${cur} — 2027 win probabilities</h2>
- <p class="hist">Field of ${v.field_size} archers who shot 2024–2026. Model: recency-weighted score vs field since 2016, 4,000 simulated Classics.</p>
- <table><tr><th>#</th><th>Archer</th><th>Win %</th><th></th><th>Podium %</th><th>Top 10 %</th><th>Best</th><th>Last</th></tr>`;
- h+=rows.slice(0,100).map(a=>`<tr><td>${a.rank}</td><td>${a.name}<div class="hist">${a.history.map(x=>x.year+': '+x.score+' ('+x.place+'/'+x.field+')').join(' · ')}</div></td>
- <td><b>${a.p_win}%</b></td><td style="width:120px"><div class="bar" style="width:${Math.min(100,a.p_win*6)}px"></div></td>
- <td>${a.p_podium}%</td><td>${a.p_top10}%</td><td>${a.best_place}</td><td>${a.last_year} · ${a.last_score}</td></tr>`).join('');
- h+='</table><h2>Past champions — '+cur+'</h2><table><tr><th>Year</th><th>Winner</th><th>Score</th><th>Field</th></tr>';
- h+=v.champions.slice().reverse().map(c=>`<tr><td>${c.year}</td><td>${c.winner}</td><td>${c.score}</td><td>${c.field}</td></tr>`).join('');
- h+='</table><p class="sub">Built from '+D.total.toLocaleString()+' Lancaster Classic results, 2016–2026 (no 2021 event). Qualification standings.</p>';
+ let h=`<h2>${cur} — favorites</h2><p class="sub">Tap an archer for history</p>`;
+ h+=rows.slice(0,50).map(a=>`<div class="card" onclick="this.classList.toggle('open')">
+  <div class="row"><div class="rank">${a.rank}</div><div class="name">${a.name}</div>
+  <div class="win">${a.p_win}%<small>to win</small></div></div>
+  <div class="bar" style="width:${Math.min(100,a.p_win*6)}%"></div>
+  <div class="detail">Podium ${a.p_podium}% · Top 10 ${a.p_top10}% · Best finish ${a.best_place}<br>
+  ${a.history.map(x=>x.year+': '+x.score+' ('+x.place+' of '+x.field+')').join('<br>')}</div></div>`).join('');
+ h+='<h2>Past champions</h2>'+v.champions.slice().reverse().map(c=>
+  `<div class="card"><div class="row"><div class="rank">${c.year}</div><div class="name">${c.winner}</div>
+   <div class="win">${c.score}<small>${c.field} archers</small></div></div></div>`).join('');
+ h+='<p class="sub">Built from '+D.total.toLocaleString()+' results, 2016–2026. 4,000 simulated Classics.</p>';
  $('app').innerHTML=h;
 }
 </script></body></html>
