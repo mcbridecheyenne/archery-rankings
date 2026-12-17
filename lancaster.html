@@ -23,6 +23,24 @@ a{color:#c9a227}
 <h1>🏆 LANCASTER CLASSIC</h1>
 <p class="sub">Every result since 2016 · 2027 win probabilities</p>
 <p class="sub"><a href="./">← Traditional Archery Rankings</a></p>
+<div class="card" id="fact" style="text-align:center;border-color:#c9a227"></div>
+<script>
+const FACTS=[
+"🎯 Brady Ellison has won Olympic Recurve 8 times — nobody else has more than 4 titles in any division.",
+"🔥 A perfect 660 has been shot three times: Braden Gellenthien (2019), Joel Turner (2022), Zach Plonsky (2023).",
+"🏹 Barebow exploded from 122 archers in 2018 to 267 in 2024 — the fastest-growing division at Lancaster.",
+"😱 In 2016, Reo Wilde and Alex Wifler tied at 658 in Open Pro qualification. Toja Ellison and Sarah Lance tied at 645 the same year.",
+"👑 Lina Björklund and Fawn Girard have traded the Women's Barebow crown since 2020 — nobody else has won it.",
+"📈 The biggest field ever: 383 archers in Men's Open in 2023.",
+"🎯 Robby Weissinger is the only two-time Barebow champion (2023, 2026).",
+"🏆 Glen Thomas has shot Lancaster 17 times across divisions since 2016 — the most appearances on record.",
+"⚔️ John Demmer III won Barebow in 2018 and is still the 2027 favorite at 4.7%.",
+"🚫 There was no Lancaster Classic in 2021 — the only missing year since 2016."
+];
+let fi=Math.floor(Math.random()*FACTS.length);
+function showFact(){document.getElementById('fact').innerHTML='<b style="color:#c9a227">FUN FACT</b><br>'+FACTS[fi%FACTS.length]+'<br><small>tap for another</small>';fi++}
+document.addEventListener('DOMContentLoaded',()=>{showFact();document.getElementById('fact').onclick=showFact;setInterval(showFact,8000)});
+</script>
 <div class="controls"><select id="div"></select><input id="q" placeholder="Search archer…"></div>
 <div id="app">Loading…</div>
 <script>
